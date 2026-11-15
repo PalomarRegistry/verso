@@ -4,6 +4,7 @@ import LitConfig.Builtins
 import LitConfig.UserExt
 import LitConfig.Gallery
 import LitConfig.DottedNames
+import LitConfig.Core.AttrDocstrings
 import Verso
 
 /-!
