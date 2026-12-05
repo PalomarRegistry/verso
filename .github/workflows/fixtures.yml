@@ -1,0 +1,89 @@
+name: Palomar fixtures
+
+# Render every fixture Challenge with every palomar/* branch. A branch's own
+# workflows are upstream Verso's, so pushing a branch does not run this; the
+# daily run and a manual dispatch cover branch updates.
+
+on:
+  push:
+    branches: [palomar-ci]
+  pull_request:
+    branches: [palomar-ci]
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  branches:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      branches: ${{ steps.list.outputs.branches }}
+    steps:
+      - name: List the palomar branches
+        id: list
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          branches="$(git ls-remote --heads "https://github.com/$REPOSITORY" 'refs/heads/palomar/*' \
+            | cut -f2 | sed 's#^refs/heads/##' | sort -V \
+            | python3 -c 'import json, sys; print(json.dumps(sys.stdin.read().split()))')"
+          echo "branches=$branches"
+          test "$branches" != "[]"
+          echo "branches=$branches" >> "$GITHUB_OUTPUT"
+
+  fixtures:
+    needs: branches
+    name: ${{ matrix.branch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: ${{ fromJSON(needs.branches.outputs.branches) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ci
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ matrix.branch }}
+          path: verso
+          persist-credentials: false
+      - name: Install pinned elan
+        run: |
+          curl --fail --location --proto '=https' --tlsv1.2 \
+            --output "$RUNNER_TEMP/elan.tar.gz" \
+            https://github.com/leanprover/elan/releases/download/v4.2.3/elan-x86_64-unknown-linux-gnu.tar.gz
+          echo "df0b2b3a439961ffcbb3985214365ffe40f49bc871df04dff268c7d8e21ca8b2  $RUNNER_TEMP/elan.tar.gz" \
+            | sha256sum --check
+          mkdir "$RUNNER_TEMP/elan"
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP/elan"
+          "$RUNNER_TEMP/elan/elan-init" -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Render the fixtures
+        run: python3 ci/scripts/render_fixtures.py --verso verso --work "$RUNNER_TEMP/fixtures"
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: fixtures-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/fixtures/*.log
+          retention-days: 14
+          if-no-files-found: ignore
+
+  all-fixtures:
+    # One stable check name for branch protection, whatever the branches are.
+    needs: fixtures
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every branch to pass
+        env:
+          RESULT: ${{ needs.fixtures.result }}
+        run: test "$RESULT" = success

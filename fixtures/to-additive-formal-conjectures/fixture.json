@@ -1,0 +1,13 @@
+{
+  "description": "Definitions from a Palomar submission that renders formal-conjectures statements: a module whose to_additive attribute names the additive constant and gives it a docstring, beside definitions with dotted names. verso-html stopped with Duplicate document ID for IsSumFree.",
+  "upstream_fixes": ["cb7dc84d54b69269254bf4390a2e53db49a0e26f", "2cf1199d3f0859536d6e656e30d754925804fb56"],
+  "module": "ToAdditiveFormalConjectures",
+  "mathlib": true,
+  "docstrings": [
+    {"text": "A set S is product-free if S * S is disjoint from S.", "declaration": "IsProductFree"},
+    {"text": "A set A is sum-free if A + A is disjoint from A.", "declaration": "IsSumFree"},
+    {"text": "A finite set is an arithmetic progression with first term a and difference d.", "declaration": "Set.IsAPWith"},
+    {"text": "A finite set is an arithmetic progression.", "declaration": "Set.IsAP"},
+    {"text": "Every set of positive integers has a sum-free subset of at least a third of its size.", "declaration": "ToAdditiveFormalConjectures.sumFree_subset"}
+  ]
+}
