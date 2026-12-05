@@ -1,0 +1,16 @@
+{
+  "description": "Structures and classes declared with dotted names, such as `structure A.B`. Verso gave the structure's docstring to its first documented field and verso-html stopped with Duplicate document ID.",
+  "upstream_fixes": ["c972ba0d2869af8498224497e7fd352ca2d6eae6"],
+  "module": "DottedStructureDocstring",
+  "mathlib": false,
+  "docstrings": [
+    {"text": "A point whose name has a namespace prefix.", "declaration": "DottedStructureDocstring.Geometry.Point"},
+    {"text": "The horizontal coordinate of the point.", "declaration": "DottedStructureDocstring.Geometry.Point.x"},
+    {"text": "The vertical coordinate of the point.", "declaration": "DottedStructureDocstring.Geometry.Point.y"},
+    {"text": "A relation that holds between each element and itself.", "declaration": "DottedStructureDocstring.Algebra.IsReflexive"},
+    {"text": "Every element is related to itself.", "declaration": "DottedStructureDocstring.Algebra.IsReflexive.refl"},
+    {"text": "A pair inside a namespace, with a dotted name of its own.", "declaration": "DottedStructureDocstring.Inner.Pair"},
+    {"text": "The first component of the pair.", "declaration": "DottedStructureDocstring.Inner.Pair.fst"},
+    {"text": "The sum of the coordinates of a point.", "declaration": "DottedStructureDocstring.Geometry.Point.sum"}
+  ]
+}

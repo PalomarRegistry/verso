@@ -1,0 +1,11 @@
+{
+  "description": "A Challenge written as a module that imports another module of its own package. verso-literate imported it at the private level, which Lake does not build for module imports, and stopped with a missing data file.",
+  "upstream_fixes": ["cb7dc84d54b69269254bf4390a2e53db49a0e26f"],
+  "module": "ModuleImportLevel",
+  "mathlib": false,
+  "docstrings": [
+    {"text": "Twice a natural number, defined in the imported module.", "declaration": "ModuleImportLevel.double", "module": "ModuleImportLevel.Basic"},
+    {"text": "Twice a successor, from the imported definition.", "declaration": "ModuleImportLevel.twiceSucc"},
+    {"text": "Twice a successor is even.", "declaration": "ModuleImportLevel.twiceSucc_even"}
+  ]
+}

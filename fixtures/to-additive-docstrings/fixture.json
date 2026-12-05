@@ -1,0 +1,44 @@
+{
+  "description": "Mathlib's to_additive defines a further constant from an attribute, optionally with its own docstring. Verso gave the declaration's docstring to the additive constant too, and verso-html stopped with Duplicate document ID.",
+  "upstream_fixes": [
+    "2cf1199d3f0859536d6e656e30d754925804fb56"
+  ],
+  "module": "ToAdditiveDocstrings",
+  "mathlib": true,
+  "docstrings": [
+    {
+      "text": "The square of an element, written multiplicatively.",
+      "declaration": "ToAdditiveDocstrings.square"
+    },
+    {
+      "text": "Twice an element, written additively.",
+      "declaration": "ToAdditiveDocstrings.twice"
+    },
+    {
+      "text": "The cube of an element, written multiplicatively.",
+      "declaration": "ToAdditiveDocstrings.mulCube"
+    },
+    {
+      "text": "Three times an element, written additively.",
+      "declaration": "ToAdditiveDocstrings.addCube",
+      "indexed": false
+    },
+    {
+      "text": "An element multiplied by itself on the left.",
+      "declaration": "ToAdditiveDocstrings.mulLeftSelf"
+    },
+    {
+      "text": "An element times one.",
+      "declaration": "ToAdditiveDocstrings.mulOne'"
+    },
+    {
+      "text": "The square of an element unfolds to a product.",
+      "declaration": "ToAdditiveDocstrings.square_def"
+    },
+    {
+      "text": "Twice an element unfolds to a sum.",
+      "declaration": "ToAdditiveDocstrings.twice_def",
+      "indexed": false
+    }
+  ]
+}
