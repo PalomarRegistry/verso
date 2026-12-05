@@ -12,7 +12,12 @@ that Verso's search index files it under its own declaration and no other.
 A docstring that Verso renders but does not index (as for a constant whose
 only definition site is an attribute keyword) is marked ``"indexed": false``.
 
-Exit status is 0 when every fixture renders and passes its checks.
+Given PalomarSubmission's ``verso-toolchains.json`` and the Lean version of
+the checkout's entry, only the fixtures for fixes that entry lists are run: a
+branch outside Palomar's support window is kept forever with the fixes it has,
+and newer fixes are not required of it. Verso itself is always built.
+
+Exit status is 0 when every selected fixture renders and passes its checks.
 """
 
 from __future__ import annotations
@@ -170,7 +175,11 @@ def main() -> int:
     parser.add_argument("--work", required=True, help="empty directory for the Lake project")
     parser.add_argument("--fixtures", default=str(ROOT / "fixtures"))
     parser.add_argument("--only", action="append", default=[], help="fixture name to run")
+    parser.add_argument("--manifest", help="PalomarSubmission's verso-toolchains.json")
+    parser.add_argument("--tag", help="the Lean version of this checkout's entry in --manifest")
     args = parser.parse_args()
+    if (args.manifest is None) != (args.tag is None):
+        raise FixtureError("--manifest and --tag go together")
 
     verso = Path(args.verso).resolve(strict=True)
     work = Path(args.work).resolve()
@@ -178,6 +187,17 @@ def main() -> int:
     fixture_root = Path(args.fixtures).resolve(strict=True)
     names = args.only or sorted(p.name for p in fixture_root.iterdir() if (p / "fixture.json").is_file())
     fixtures = [(fixture_root / name, load_fixture(fixture_root / name)) for name in names]
+    if args.manifest is not None:
+        manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+        entry = manifest.get("toolchains", {}).get(args.tag)
+        if entry is None:
+            print(f"verso-toolchains.json has no {args.tag} entry yet; running every fixture", flush=True)
+        else:
+            has = set(entry["fixes"])
+            for directory, data in fixtures:
+                if not set(data["upstream_fixes"]) <= has:
+                    print(f"{directory.name}: skipped, {args.tag} does not list every fix it tests", flush=True)
+            fixtures = [(d, data) for d, data in fixtures if set(data["upstream_fixes"]) <= has]
     if len({data["module"] for _, data in fixtures}) != len(fixtures):
         raise FixtureError("two fixtures share a root module")
 

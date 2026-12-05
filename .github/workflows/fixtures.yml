@@ -65,8 +65,29 @@ jobs:
           tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP/elan"
           "$RUNNER_TEMP/elan/elan-init" -y --no-modify-path --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Read the fixes PalomarSubmission records for this branch
+        # A branch outside the support window keeps the fixes it has; only
+        # the fixtures for those are required of it. Reads Git only.
+        run: |
+          git init --quiet "$RUNNER_TEMP/submission"
+          if git -C "$RUNNER_TEMP/submission" fetch --quiet --depth=1 \
+              https://github.com/PalomarRegistry/PalomarSubmission refs/heads/main \
+            && git -C "$RUNNER_TEMP/submission" show FETCH_HEAD:verso-toolchains.json \
+              > "$RUNNER_TEMP/verso-toolchains.json"; then
+            echo "Read verso-toolchains.json from PalomarSubmission main"
+          else
+            rm -f "$RUNNER_TEMP/verso-toolchains.json"
+            echo "PalomarSubmission main has no verso-toolchains.json; running every fixture"
+          fi
       - name: Render the fixtures
-        run: python3 ci/scripts/render_fixtures.py --verso verso --work "$RUNNER_TEMP/fixtures"
+        env:
+          BRANCH: ${{ matrix.branch }}
+        run: |
+          set -- --verso verso --work "$RUNNER_TEMP/fixtures"
+          if [ -f "$RUNNER_TEMP/verso-toolchains.json" ]; then
+            set -- "$@" --manifest "$RUNNER_TEMP/verso-toolchains.json" --tag "${BRANCH#palomar/}"
+          fi
+          python3 ci/scripts/render_fixtures.py "$@"
       - name: Keep the logs
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
